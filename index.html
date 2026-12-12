@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1b5e20" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Bio-Kit Organics" />
+  <title>Bio-Kit Organics Pro | Zero-Waste Home Gardening App</title>
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #2e7d32;
+      --accent: #4caf50;
+      --bg: #f4f7f4;
+      --card: #ffffff;
+      --text: #1c281c;
+      --muted: #5a6b5a;
+      --border: #dce5dc;
+      --gold: #f57c00;
+      --danger: #c62828;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #e8eee8; display: flex; justify-content: center; min-height: 100vh; color: var(--text); }
+    .app-shell {
+      width: 100%; max-width: 440px; background: var(--bg); min-height: 100vh;
+      display: flex; flex-direction: column; box-shadow: 0 0 24px rgba(0,0,0,0.12); position: relative; padding-bottom: 140px;
+    }
+    .sticky-top { position: sticky; top: 0; z-index: 30; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff; padding: 11px 13px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .brand h1 { font-size: 16.5px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand p { font-size: 10px; opacity: 0.9; margin-top: 2px; }
+    .hdr-actions { display: flex; gap: 6px; align-items: center; }
+    .lang-btn, .admin-toggle-btn {
+      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.45);
+      color: #fff; padding: 5px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .admin-toggle-btn.active { background: #ffb300; color: #1c281c; border-color: #ffb300; }
+    .banner {
+      background: #e8f5e9; border-bottom: 1px solid #c8e6c9; padding: 7px 14px;
+      display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--primary);
+    }
+    .badge { background: var(--primary); color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+    .search-bar-wrap { padding: 10px 14px 4px; display: flex; gap: 6px; }
+    .search-input {
+      flex: 1; padding: 8px 12px; border: 1px solid #cbd5cb; border-radius: 10px;
+      font-size: 12.5px; background: #fff; outline: none;
+    }
+    .filter-pills { padding: 4px 14px 4px; display: flex; gap: 6px; overflow-x: auto; }
+    .fpill {
+      background: #fff; border: 1px solid #cbd5cb; color: var(--muted); padding: 4px 10px;
+      border-radius: 16px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .fpill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .section-title { padding: 12px 16px 6px; font-size: 14.5px; font-weight: 700; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
+    .cards { padding: 0 14px; display: flex; flex-direction: column; gap: 11px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      display: flex; gap: 11px; align-items: flex-start; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .media-col { display: flex; flex-direction: column; align-items: center; gap: 5px; flex-shrink: 0; width: 74px; }
+    .icon-box {
+      width: 74px; height: 74px; border-radius: 12px; background: #e8f5e9;
+      display: flex; align-items: center; justify-content: center; font-size: 30px; overflow: hidden; border: 1px solid #c8e6c9;
+    }
+    .icon-box img { width: 100%; height: 100%; object-fit: cover; }
+    .upload-pill {
+      background: #fff8e1; color: #e65100; border: 1px dashed #ffb300;
+      border-radius: 6px; font-size: 10px; font-weight: 700; padding: 3px 5px;
+      cursor: pointer; text-align: center; width: 100%;
+    }
+    .info { flex: 1; }
+    .tag-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 3px; }
+    .tag { display: inline-block; font-size: 9.5px; font-weight: 700; color: var(--gold); background: #fff3e0; padding: 2px 6px; border-radius: 6px; }
+    .disc-badge { font-size: 9.5px; font-weight: 800; color: #1b5e20; background: #c8e6c9; padding: 2px 6px; border-radius: 6px; }
+    .info h3 { font-size: 14px; font-weight: 700; line-height: 1.25; }
+    .info p { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+    .how-btn {
+      background: none; border: none; color: var(--primary-light); font-size: 11px; font-weight: 700;
+      margin-top: 4px; cursor: pointer; text-decoration: underline; display: inline-block;
+    }
+    .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .price-wrap { display: flex; align-items: baseline; gap: 5px; }
+    .price { font-size: 16px; font-weight: 800; color: var(--primary); }
+    .mrp { font-size: 11.5px; color: #888; text-decoration: line-through; }
+    .add-btn {
+      background: var(--primary-light); color: #fff; border: none; padding: 6px 13px;
+      border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .stepper {
+      display: flex; align-items: center; gap: 8px; background: #e8f5e9; padding: 3px 8px; border-radius: 8px; border: 1px solid #a5d6a7;
+    }
+    .stepper button { background: none; border: none; color: var(--primary); font-size: 16px; font-weight: 800; cursor: pointer; width: 20px; }
+    .stepper span { font-size: 13px; font-weight: 700; min-width: 14px; text-align: center; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .form-box { background: #fff; margin: 12px 14px; padding: 14px; border-radius: 14px; border: 1px solid var(--border); }
+    .form-box label { display: block; font-size: 12px; font-weight: 600; margin: 8px 0 4px; color: var(--text); }
+    .form-box input, .form-box textarea, .form-box select {
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5cb; border-radius: 8px; font-size: 13px; background: #fff;
+    }
+    .coupon-row { display: flex; gap: 6px; margin: 8px 0; }
+    .coupon-row input { flex: 1; text-transform: uppercase; font-weight: 700; }
+    .coupon-btn {
+      background: var(--gold); color: #fff; border: none; padding: 0 14px; border-radius: 8px;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .pay-opts { display: flex; gap: 8px; margin-top: 6px; }
+    .pay-opt {
+      flex: 1; border: 1.5px solid #cbd5cb; border-radius: 10px; padding: 8px; text-align: center;
+      font-size: 12px; font-weight: 700; cursor: pointer; background: #f9fbf9;
+    }
+    .pay-opt.active { border-color: var(--primary); background: #e8f5e9; color: var(--primary); }
+    .upi-box {
+      background: #f1f8f1; border: 1px dashed var(--primary-light); border-radius: 10px;
+      padding: 10px; margin-top: 8px; font-size: 12px; text-align: center; display: none;
+    }
+    .upi-box.show { display: block; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 5px 0; border-bottom: 1px dashed #e0e7e0; }
+    .total-row { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; color: var(--primary); padding-top: 8px; }
+    .btn-primary {
+      width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px;
+      border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 12px; cursor: pointer;
+    }
+    .btn-wa {
+      width: 100%; background: #25d366; color: #fff; border: none; padding: 12px;
+      border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 8px; cursor: pointer;
+    }
+    .receipt {
+      background: #fff; border: 2px dashed var(--primary-light); border-radius: 14px;
+      padding: 15px; margin: 14px; display: none;
+    }
+    .receipt.show { display: block; }
+    .order-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .star-row { display: flex; gap: 8px; margin: 6px 0; }
+    .star-btn {
+      font-size: 22px; background: #f4f7f4; border: 1px solid #dce5dc; border-radius: 8px;
+      padding: 4px 9px; cursor: pointer; filter: grayscale(1); opacity: 0.5;
+    }
+    .star-btn.active { filter: none; opacity: 1; background: #fff8e1; border-color: #ffb300; }
+    .school-card {
+      margin: 14px 14px 10px; padding: 12px; border-radius: 12px;
+      background: #e8f5e9; border: 1px solid #c8e6c9; text-align: center;
+    }
+    .school-card h4 { font-size: 12px; color: var(--primary); font-weight: 700; }
+    .school-card p { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+    .floating-cart {
+      position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 416px;
+      background: var(--primary); color: #fff; border-radius: 14px;
+      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 4px 14px rgba(27,94,32,0.35); z-index: 35;
+    }
+    .floating-cart.hidden { display: none; }
+    .fc-left { display: flex; align-items: center; gap: 10px; }
+    .fc-count {
+      background: #ffb300; color: #1c281c; font-weight: 800; font-size: 13px;
+      width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    }
+    .fc-price { font-size: 15px; font-weight: 800; }
+    .fc-sub { font-size: 10px; opacity: 0.9; }
+    .fc-btn {
+      background: #fff; color: var(--primary); border: none; padding: 7px 13px;
+      border-radius: 9px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 440px; background: #ffffff;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 6px 0 8px; z-index: 40; box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .bottom-nav button {
+      flex: 1; background: none; border: none; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px;
+      font-size: 10.5px; font-weight: 700; color: var(--muted); cursor: pointer; position: relative;
+    }
+    .bottom-nav button.active { color: var(--primary); }
+    .bottom-nav button .ico { font-size: 18px; line-height: 1.1; }
+    .team-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px; display: flex; justify-content: space-between; align-items: center; }
+    .team-role { font-size: 10.5px; font-weight: 700; color: var(--primary); background: #e8f5e9; padding: 3px 8px; border-radius: 8px; }
+
+    /* Modal for How-to-Use & Admin */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.show { display: flex; }
+    .modal-card {
+      background: #fff; width: 100%; max-width: 400px; border-radius: 16px; padding: 16px;
+      max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .admin-prod-box { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #f9fbf9; }
+    .admin-prod-box h4 { font-size: 13px; color: var(--primary); margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sticky-top">
+    <header>
+      <div class="brand">
+        <h1>🌱 Bio-Kit Organics</h1>
+        <p id="subHeader">Zero-Waste Gardening Lab • Karnal</p>
+      </div>
+      <div class="hdr-actions">
+        <button class="admin-toggle-btn" onclick="openAdmin()" id="adminBtn">⚙️ Admin</button>
+        <button class="lang-btn" onclick="toggleLang()" id="langBtn">🌐 हिंदी</button>
+      </div>
+    </header>
+  </div>
+
+  <div class="banner">
+    <span id="bannerTxt">🚚 Free Delivery in Karnal (24–48 Hrs)</span>
+    <span class="badge">TEAM FFT213</span>
+  </div>
+
+  <!-- STORE PAGE -->
+  <div id="pageStore" class="page active">
+    <div class="search-bar-wrap">
+      <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search kits, LightSoil, HaritAmrit..." oninput="renderAll()" />
+    </div>
+    <div class="filter-pills">
+      <button class="fpill active" id="fAll" onclick="setFilter('all')">All Products</button>
+      <button class="fpill" id="fKit" onclick="setFilter('kit')">Starter Kits</button>
+      <button class="fpill" id="fRefill" onclick="setFilter('refill')">Refill Packs (₹39+)</button>
+    </div>
+
+    <div id="kitsSection">
+      <div class="section-title"><span id="kitHeading">Complete Starter Kits</span></div>
+      <div class="cards" id="kitsList"></div>
+    </div>
+
+    <div id="refillsSection">
+      <div class="section-title"><span id="refillHeading">Zero-Waste Refill Packs</span></div>
+      <div class="cards" id="refillsList"></div>
+    </div>
+
+    <div class="school-card">
+      <h4>🌱 Crafted by Student Entrepreneurs — Karnal, Haryana</h4>
+      <p>CM EEE Govt. Sr. Sec. School, Sheikhpura Sohana (Code: 1911) • NSQF Agriculture</p>
+    </div>
+  </div>
+
+  <!-- CART PAGE -->
+  <div id="pageCart" class="page">
+    <div class="section-title"><span id="cartHeading">Your Cart & Checkout</span></div>
+    <div id="cartItems" class="cards"></div>
+
+    <div class="form-box" id="checkoutBox">
+      <label id="lblCoupon">Have a Promo Code? (Try: GREEN10)</label>
+      <div class="coupon-row">
+        <input type="text" id="couponInput" placeholder="GREEN10" />
+        <button type="button" class="coupon-btn" onclick="applyCoupon()" id="btnApply">Apply</button>
+      </div>
+      <div id="couponMsg" style="font-size:11.5px;color:#1b5e20;font-weight:700;margin-bottom:6px;"></div>
+
+      <div id="billSummary"></div>
+
+      <label id="lblName">Customer Name *</label>
+      <input type="text" id="custName" placeholder="e.g. Rajesh Sharma" />
+      <label id="lblPhone">10-Digit Mobile Number *</label>
+      <input type="tel" id="custPhone" maxlength="10" placeholder="e.g. 9812012345" />
+      <label id="lblAddr">Delivery Address (Karnal) *</label>
+      <textarea id="custAddr" rows="2" placeholder="House No., Sector / Village, Karnal"></textarea>
+
+      <label id="lblPayMode">Payment Method</label>
+      <div class="pay-opts">
+        <div class="pay-opt active" id="payCOD" onclick="setPayMode('COD')">💵 Cash on Delivery</div>
+        <div class="pay-opt" id="payUPI" onclick="setPayMode('UPI')">📲 Pay via UPI / QR</div>
+      </div>
+      <div class="upi-box" id="upiBox">
+        <b>UPI ID:</b> 8630893613@ybl (Bio-Kit Organics)<br>
+        <span style="font-size:11px;color:#555;">Pay on delivery or scan stall QR & share screenshot on WhatsApp.</span>
+      </div>
+
+      <button class="btn-primary" onclick="placeOrder()" id="btnOrder">Place Instant App Order</button>
+      <button class="btn-wa" onclick="sendWhatsApp()" id="btnWa">Send Order Directly on WhatsApp</button>
+    </div>
+
+    <div class="receipt" id="receiptBox"></div>
+  </div>
+
+  <!-- ORDERS PAGE -->
+  <div id="pageOrders" class="page">
+    <div class="section-title"><span id="ordersHeading">Live Tracked Orders</span></div>
+    <div class="cards" id="ordersList"></div>
+  </div>
+
+  <!-- FEEDBACK PAGE -->
+  <div id="pageFeedback" class="page">
+    <div class="section-title"><span id="fbHeading">Customer & Judge Feedback</span></div>
+    <div class="form-box">
+      <label id="lblFbName">Your Name / Role (Visitor / Judge / Customer)</label>
+      <input type="text" id="fbName" placeholder="e.g. Dr. R.K. Verma (Judge / Visitor)" />
+
+      <label id="lblFbKit">Product Used / Reviewed</label>
+      <select id="fbProduct"></select>
+
+      <label id="lblFbRate">Rating</label>
+      <div class="star-row" id="starRow">
+        <button type="button" class="star-btn active" onclick="setRating(1)">⭐</button>
+        <button type="button" class="star-btn active" onclick="setRating(2)">⭐</button>
+        <button type="button" class="star-btn active" onclick="setRating(3)">⭐</button>
+        <button type="button" class="star-btn active" onclick="setRating(4)">⭐</button>
+        <button type="button" class="star-btn active" onclick="setRating(5)">⭐</button>
+      </div>
+
+      <label id="lblFbMsg">Your Experience / Suggestion</label>
+      <textarea id="fbText" rows="3" placeholder="Write your feedback about LightSoil™, Bio-Tablets or Kit..."></textarea>
+
+      <button class="btn-primary" onclick="submitFeedback()" id="btnFbSubmit">Submit & Save Feedback</button>
+    </div>
+
+    <div class="section-title"><span id="fbListHeading">Verified Reviews (Live)</span></div>
+    <div class="cards" id="feedbackList"></div>
+  </div>
+
+  <!-- ABOUT TEAM PAGE -->
+  <div id="pageTeam" class="page">
+    <div class="section-title"><span id="teamHeading">About Team Bio-Kit Organics</span></div>
+    <div class="form-box" style="margin-top:4px;">
+      <p style="font-size:12.5px;line-height:1.45;color:#1c281c;">
+        <b>Team ID:</b> FFT213 • <b>Class:</b> 11th (NSQF Agriculture)<br>
+        <b>School:</b> CM EEE Govt. Sr. Sec. School, Sheikhpura Sohana (1911), Karnal<br>
+        <b>Mentor:</b> Mr. Asif Malik, Vocational Teacher (Agriculture) — 8630893613
+      </p>
+    </div>
+    <div class="cards">
+      <div class="team-card"><div><b>1. Rekha</b><div style="font-size:11px;color:#5a6b5a;">Vision, Pitch & Strategy</div></div><span class="team-role">CEO</span></div>
+      <div class="team-card"><div><b>2. Nisha</b><div style="font-size:11px;color:#5a6b5a;">Costing, Margin & Break-Even</div></div><span class="team-role">CFO</span></div>
+      <div class="team-card"><div><b>3. Muskan</b><div style="font-size:11px;color:#5a6b5a;">Cash Register & Inventory</div></div><span class="team-role">Treasurer</span></div>
+      <div class="team-card"><div><b>4. Anju</b><div style="font-size:11px;color:#5a6b5a;">LightSoil™ & Bio-Tablets Lab</div></div><span class="team-role">Production & QC</span></div>
+      <div class="team-card"><div><b>5. Neha</b><div style="font-size:11px;color:#5a6b5a;">App Orders, Survey & Branding</div></div><span class="team-role">Marketing & PR</span></div>
+    </div>
+  </div>
+
+  <!-- FLOATING CART BAR -->
+  <div class="floating-cart" id="floatingCart" onclick="switchTab('Cart')">
+    <div class="fc-left">
+      <div class="fc-count" id="fcCount">1</div>
+      <div>
+        <div class="fc-price" id="fcPrice">₹299/-</div>
+        <div class="fc-sub" id="fcSub">Free Karnal Delivery • View Cart</div>
+      </div>
+    </div>
+    <button class="fc-btn" id="fcBtn">Checkout →</button>
+  </div>
+
+  <!-- BOTTOM STATUS NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="active" id="navStore" onclick="switchTab('Store')">
+      <span class="ico">🏡</span>
+      <span id="tStore">Store</span>
+    </button>
+    <button id="navOrders" onclick="switchTab('Orders')">
+      <span class="ico">📄</span>
+      <span id="tOrders">My Orders</span>
+    </button>
+    <button id="navFeedback" onclick="switchTab('Feedback')">
+      <span class="ico">⭐</span>
+      <span id="tFeedback">Feedback</span>
+    </button>
+    <button id="navTeam" onclick="switchTab('Team')">
+      <span class="ico">👥</span>
+      <span id="tTeam">About Team</span>
+    </button>
+  </nav>
+</div>
+
+<!-- HOW TO USE MODAL -->
+<div class="modal-bg" id="howModal" onclick="if(event.target===this) closeModal('howModal')">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 id="howTitle" style="color:#1b5e20;font-size:16px;">How to Use</h3>
+      <button onclick="closeModal('howModal')" style="border:none;background:#eee;padding:4px 9px;border-radius:8px;font-weight:700;cursor:pointer;">✕</button>
+    </div>
+    <div id="howBody" style="font-size:13px;line-height:1.5;color:#2c3a2c;"></div>
+  </div>
+</div>
+
+<!-- ADMIN PRICE & PHOTO MANAGER MODAL -->
+<div class="modal-bg" id="adminModal" onclick="if(event.target===this) closeModal('adminModal')">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <h3 style="color:#1b5e20;font-size:15.5px;">⚙️ Owner Panel: MRP, Offer Price & Photos</h3>
+      <button onclick="closeModal('adminModal')" style="border:none;background:#eee;padding:4px 9px;border-radius:8px;font-weight:700;cursor:pointer;">✕</button>
+    </div>
+    <p style="font-size:11.5px;color:#555;margin-bottom:10px;">
+      यहाँ से आप किसी भी प्रोडक्ट की <b>MRP</b> (कटी हुई कीमत), <b>Selling Price</b> (बिक्री मूल्य) और <b>Photo</b> तुरंत बदल सकते हैं। ग्राहक को एडमिन बटन नहीं दिखेगा।
+    </p>
+    <div id="adminList"></div>
+    <button class="btn-primary" onclick="saveAdminSettings()">✅ Save All Prices & Close</button>
+    <button onclick="resetDefaults()" style="width:100%;background:#fff;color:#c62828;border:1px solid #c62828;padding:9px;border-radius:10px;font-size:12px;font-weight:700;margin-top:8px;cursor:pointer;">Reset Default Prices</button>
+  </div>
+</div>
+
+<script>
+  let lang = 'en';
+  let currentFilter = 'all';
+  let currentRating = 5;
+  let payMode = 'COD';
+  let couponDiscount = 0;
+  let appliedCouponCode = '';
+
+  const defaultProducts = [
+    {
+      id: 'pre', cat: 'kit', mrp: 399, price: 299, icon: '🪴',
+      tag_en: 'BEST FOR BEGINNERS', tag_hi: 'शुरुआत के लिए बेस्ट',
+      name_en: 'Pre Kit (2 Grow-Bags)', name_hi: 'प्री किट (2 ग्रो-बैग्स)',
+      desc_en: '2 HDPE Grow-Bags, 2kg LightSoil™, 2 Seed Discs, 4 Bio-Tablets & 400ml HaritAmrit™.',
+      desc_hi: '2 HDPE ग्रो-बैग्स, 2kg LightSoil™, 2 सीड डिस्क, 4 बायो-टैबलेट व 400ml हरितअमृत™।',
+      how_en: '<b>Step 1:</b> Fill HDPE Grow-Bags with 60% lighter LightSoil™.<br><b>Step 2:</b> Place 1 Seed Disc on top & cover with thin soil layer.<br><b>Step 3:</b> Water lightly & add 1 Bio-Tablet every 15 days + HaritAmrit™ spray.',
+      how_hi: '<b>स्टेप 1:</b> HDPE ग्रो-बैग में 60% हल्की LightSoil™ भरें।<br><b>स्टेप 2:</b> ऊपर 1 सीड डिस्क रखें और हल्की मिट्टी से ढकें।<br><b>स्टेप 3:</b> पानी दें और हर 15 दिन में 1 बायो-टैबलेट व हरितअमृत™ का छिड़काव करें।'
+    },
+    {
+      id: 'prime', cat: 'kit', mrp: 499, price: 399, icon: '🌿',
+      tag_en: 'COMPLETE GARDEN LAB', tag_hi: 'कम्प्लीट गार्डन लैब',
+      name_en: 'Prime Kit (3 Grow-Bags + Tools)', name_hi: 'प्राइम किट (3 ग्रो-बैग्स + टूल्स)',
+      desc_en: '3 HDPE Grow-Bags, 3kg LightSoil™, 3 Seed Discs, 6 Bio-Tablets, 400ml HaritAmrit™, Khurpi & Sticky Trap.',
+      desc_hi: '3 HDPE ग्रो-बैग्स, 3kg LightSoil™, 3 सीड डिस्क, 6 बायो-टैबलेट, हरितअमृत™, खुरपी व स्टिकी ट्रैप।',
+      how_en: '<b>Step 1:</b> Use included Khurpi to loosen LightSoil™ in all 3 bags.<br><b>Step 2:</b> Sow Seed Discs & insert Yellow Sticky Trap to prevent pests naturally.<br><b>Step 3:</b> Feed with Bio-Tablets & HaritAmrit™ for chemical-free harvest.',
+      how_hi: '<b>स्टेप 1:</b> साथ मिली खुरपी से तीनों ग्रो-बैग में LightSoil™ तैयार करें।<br><b>स्टेप 2:</b> सीड डिस्क लगाएं और कीटों से बचाव के लिए येलो स्टिकी ट्रैप लगाएं।<br><b>स्टेप 3:</b> हरितअमृत™ व बायो-टैबलेट से शुद्ध जैविक सब्ज़ियां उगाएं।'
+    },
+    {
+      id: 'soil', cat: 'refill', mrp: 120, price: 89, icon: '🌱',
+      tag_en: '60% LIGHTER SOIL', tag_hi: '60% हल्की मिट्टी',
+      name_en: 'LightSoil™ Refill (1 kg)', name_hi: 'LightSoil™ रिफिल (1 किलो)',
+      desc_en: '7-ingredient pH 7.0 organic potting mix. Zero rooftop load.',
+      desc_hi: '7 प्राकृतिक तत्वों से बनी pH 7.0 जैविक मिट्टी। छत पर कम वज़न।',
+      how_en: '<b>Usage:</b> Refill your existing grow-bags or pots after harvest. Retains moisture 2x longer than normal garden soil without adding weight to your roof.',
+      how_hi: '<b>उपयोग:</b> फसल लेने के बाद पुराने ग्रो-बैग्स को फिर से भरें। यह सामान्य मिट्टी से 60% हल्की है और नमी बनाए रखती है।'
+    },
+    {
+      id: 'liquid', cat: 'refill', mrp: 60, price: 39, icon: '💧',
+      tag_en: 'ORGANIC BOOSTER', tag_hi: 'जैविक टॉनिक',
+      name_en: 'HaritAmrit™ Liquid (400 ml)', name_hi: 'हरितअमृत™ लिक्विड (400 ml)',
+      desc_en: 'Chemical-free liquid bio-fertilizer for fast leaf & fruit growth.',
+      desc_hi: 'तेज़ बढ़वार और फल-सब्ज़ियों के लिए शुद्ध जैविक तरल खाद।',
+      how_en: '<b>Dosage:</b> Mix 20 ml (2 caps) of HaritAmrit™ in 1 Liter of water and pour near plant roots or spray on leaves once a week.',
+      how_hi: '<b>मात्रा:</b> 20 ml (2 ढक्कन) हरितअमृत™ को 1 लीटर पानी में मिलाकर सप्ताह में एक बार जड़ों में दें या पत्तों पर छिड़कें।'
+    },
+    {
+      id: 'tablets', cat: 'refill', mrp: 60, price: 39, icon: '🌾',
+      tag_en: 'ZERO-ELECTRICITY INNOVATION', tag_hi: 'बिना बिजली नवाचार',
+      name_en: 'Bio-Tablets & Seed Discs Set', name_hi: 'बायो-टैबलेट्स और सीड डिस्क सेट',
+      desc_en: 'Handmade non-electric slow-release manure tablets paired with biodegradable paper seed discs.',
+      desc_hi: 'बिना बिजली के बनी खाद की गोलियां और घुलनशील सीड डिस्क।',
+      how_en: '<b>Usage:</b> Press 1 Bio-Tablet 1 inch deep near roots—it slowly releases nutrients for 20 days. Place Seed Disc flat on moist soil.',
+      how_hi: '<b>उपयोग:</b> 1 बायो-टैबलेट जड़ के पास 1 इंच नीचे दबाएं—यह 20 दिन तक धीरे-धीरे पोषण देती है। सीड डिस्क को गीली मिट्टी पर रखें।'
+    }
+  ];
+
+  let products = JSON.parse(JSON.stringify(defaultProducts));
+  try {
+    const savedPrices = JSON.parse(localStorage.getItem('bko_prices_v5'));
+    if (savedPrices) {
+      products.forEach(p => {
+        if (savedPrices[p.id]) {
+          p.mrp = Number(savedPrices[p.id].mrp) || p.mrp;
+          p.price = Number(savedPrices[p.id].price) || p.price;
+        }
+      });
+    }
+  } catch(e) {}
+
+  let cart = { pre: 1 };
+  let savedImages = {};
+  try { savedImages = JSON.parse(localStorage.getItem('bko_imgs') || '{}'); } catch(e) {}
+
+  let orders = [
+    { id: 'BKO-2026-101', name: 'Sample Demo Order (Karnal)', total: 299, items: 'Pre Kit (2 Grow-Bags) x1', pay: 'COD', status: 'Confirmed' }
+  ];
+
+  let feedbacks = [
+    { name: 'Sunita Devi (Home Gardener, Karnal)', product: 'Prime Kit (3 Grow-Bags + Tools)', rating: 5, text: 'LightSoil is very lightweight for terrace gardening and seeds sprouted within 5 days!' },
+    { name: 'Amit Sharma (School Carnival Buyer)', product: 'Pre Kit (2 Grow-Bags)', rating: 5, text: 'Great zero-waste concept. Reusing grow-bags with ₹39 refills saves money and plastic.' }
+  ];
+  try {
+    const storedFb = JSON.parse(localStorage.getItem('bko_feedbacks'));
+    if (storedFb && storedFb.length) feedbacks = storedFb;
+  } catch(e) {}
+
+  function setFilter(f) {
+    currentFilter = f;
+    ['All', 'Kit', 'Refill'].forEach(x => {
+      document.getElementById('f' + x).classList.toggle('active', x.toLowerCase() === f);
+    });
+    renderAll();
+  }
+
+  function showHowTo(id) {
+    const p = products.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('howTitle').innerText = (lang === 'en' ? p.name_en : p.name_hi) + (lang === 'en' ? ' — Guide' : ' — उपयोग विधि');
+    document.getElementById('howBody').innerHTML = lang === 'en' ? p.how_en : p.how_hi;
+    document.getElementById('howModal').classList.add('show');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+  }
+
+  function openAdmin() {
+    const list = document.getElementById('adminList');
+    list.innerHTML = products.map(p => `
+      <div class="admin-prod-box">
+        <h4>${p.icon} ${p.name_en}</h4>
+        <div class="admin-grid">
+          <div>
+            <label style="font-size:11px;font-weight:700;">MRP (कटी कीमत ₹)</label>
+            <input type="number" id="adm_mrp_${p.id}" value="${p.mrp}" style="width:100%;padding:6px;border:1px solid #ccc;border-radius:6px;" />
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;">Selling Price (बिक्री ₹)</label>
+            <input type="number" id="adm_price_${p.id}" value="${p.price}" style="width:100%;padding:6px;border:1px solid #ccc;border-radius:6px;" />
+          </div>
+        </div>
+        <div style="margin-top:6px;">
+          <label class="upload-pill" style="display:inline-block;padding:5px 8px;">
+            📷 ${savedImages[p.id] ? 'Change Product Photo' : 'Upload Real Product Photo'}
+            <input type="file" accept="image/*" style="display:none" onchange="uploadPhoto('${p.id}', this)" />
+          </label>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('adminModal').classList.add('show');
+  }
+
+  function saveAdminSettings() {
+    const priceMap = {};
+    products.forEach(p => {
+      const m = Number(document.getElementById('adm_mrp_' + p.id).value);
+      const s = Number(document.getElementById('adm_price_' + p.id).value);
+      if (m > 0) p.mrp = m;
+      if (s > 0) p.price = s;
+      priceMap[p.id] = { mrp: p.mrp, price: p.price };
+    });
+    try { localStorage.setItem('bko_prices_v5', JSON.stringify(priceMap)); } catch(e) {}
+    closeModal('adminModal');
+    renderAll();
+  }
+
+  function resetDefaults() {
+    products = JSON.parse(JSON.stringify(defaultProducts));
+    try { localStorage.removeItem('bko_prices_v5'); } catch(e) {}
+    openAdmin();
+    renderAll();
+  }
+
+  function uploadPhoto(id, input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxSide = 360;
+        let w = img.width, h = img.height;
+        if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
+        else if (h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        savedImages[id] = canvas.toDataURL('image/jpeg', 0.82);
+        try { localStorage.setItem('bko_imgs', JSON.stringify(savedImages)); } catch(err) {}
+        openAdmin();
+        renderAll();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setPayMode(mode) {
+    payMode = mode;
+    document.getElementById('payCOD').classList.toggle('active', mode === 'COD');
+    document.getElementById('payUPI').classList.toggle('active', mode === 'UPI');
+    document.getElementById('upiBox').classList.toggle('show', mode === 'UPI');
+  }
+
+  function applyCoupon() {
+    const code = document.getElementById('couponInput').value.trim().toUpperCase();
+    const msgEl = document.getElementById('couponMsg');
+    if (code === 'GREEN10' || code === 'KBC10') {
+      appliedCouponCode = code;
+      couponDiscount = 0.10;
+      msgEl.style.color = '#1b5e20';
+      msgEl.innerText = lang === 'en' ? `✅ Coupon ${code} applied! 10% Eco Discount unlocked.` : `✅ कूपन ${code} लागू! 10% विशेष छूट मिली।`;
+    } else {
+      appliedCouponCode = '';
+      couponDiscount = 0;
+      msgEl.style.color = '#c62828';
+      msgEl.innerText = lang === 'en' ? '❌ Invalid code. Try GREEN10 or KBC10.' : '❌ अमान्य कोड। GREEN10 या KBC10 डालें।';
+    }
+    renderAll();
+  }
+
+  function setRating(r) {
+    currentRating = r;
+    document.querySelectorAll('#starRow .star-btn').forEach((b, idx) => b.classList.toggle('active', idx < r));
+  }
+
+  function submitFeedback() {
+    const name = document.getElementById('fbName').value.trim() || (lang === 'en' ? 'Visitor / Customer' : 'विज़िटर / ग्राहक');
+    const product = document.getElementById('fbProduct').value;
+    const text = document.getElementById('fbText').value.trim();
+    if (!text) {
+      alert(lang === 'en' ? 'Please write a short feedback message first.' : 'कृपया पहले अपना फीडबैक लिखें।');
+      return;
+    }
+    feedbacks.unshift({ name, product, rating: currentRating, text });
+    try { localStorage.setItem('bko_feedbacks', JSON.stringify(feedbacks)); } catch(e) {}
+    document.getElementById('fbName').value = '';
+    document.getElementById('fbText').value = '';
+    setRating(5);
+    renderAll();
+    alert(lang === 'en' ? 'Thank you! Your feedback is saved live.' : 'धन्यवाद! आपका फीडबैक सेव हो गया है।');
+  }
+
+  function toggleLang() {
+    lang = lang === 'en' ? 'hi' : 'en';
+    document.getElementById('langBtn').innerText = lang === 'en' ? '🌐 हिंदी' : '🌐 English';
+    document.getElementById('subHeader').innerText = lang === 'en' ? 'Zero-Waste Gardening Lab • Karnal' : 'ज़ीरो-वेस्ट गार्डनिंग लैब • करनाल';
+    document.getElementById('bannerTxt').innerText = lang === 'en' ? '🚚 Free Delivery in Karnal (24–48 Hrs)' : '🚚 करनाल में मुफ़्त डिलीवरी (24–48 घंटे)';
+    document.getElementById('kitHeading').innerText = lang === 'en' ? 'Complete Starter Kits' : 'कम्प्लीट स्टार्टर किट्स';
+    document.getElementById('refillHeading').innerText = lang === 'en' ? 'Zero-Waste Refill Packs' : 'ज़ीरो-वेस्ट रिफिल पैक्स';
+    document.getElementById('cartHeading').innerText = lang === 'en' ? 'Your Cart & Checkout' : 'आपका कार्ट और ऑर्डर';
+    document.getElementById('ordersHeading').innerText = lang === 'en' ? 'Live Tracked Orders' : 'लाइव ऑर्डर ट्रैकिंग';
+    document.getElementById('fbHeading').innerText = lang === 'en' ? 'Customer & Judge Feedback' : 'ग्राहक और जज फीडबैक';
+    document.getElementById('fbListHeading').innerText = lang === 'en' ? 'Verified Reviews (Live)' : 'ग्राहकों के अनुभव (लाइव)';
+    document.getElementById('teamHeading').innerText = lang === 'en' ? 'About Team Bio-Kit Organics' : 'टीम Bio-Kit Organics परिचय';
+    document.getElementById('tStore').innerText = lang === 'en' ? 'Store' : 'स्टोर';
+    document.getElementById('tOrders').innerText = lang === 'en' ? 'My Orders' : 'ऑर्डर';
+    document.getElementById('tFeedback').innerText = lang === 'en' ? 'Feedback' : 'फीडबैक';
+    document.getElementById('tTeam').innerText = lang === 'en' ? 'About Team' : 'टीम';
+    renderAll();
+  }
+
+  function updateQty(id, delta) {
+    const next = (cart[id] || 0) + delta;
+    if (next <= 0) delete cart[id];
+    else cart[id] = next;
+    renderAll();
+  }
+
+  function renderCard(p) {
+    const qty = cart[p.id] || 0;
+    const name = lang === 'en' ? p.name_en : p.name_hi;
+    const desc = lang === 'en' ? p.desc_en : p.desc_hi;
+    const tag = lang === 'en' ? p.tag_en : p.tag_hi;
+    const imgHtml = savedImages[p.id] ? `<img src="${savedImages[p.id]}" alt="${name}" />` : p.icon;
+    const offPct = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+    const mrpHtml = p.mrp > p.price ? `<span class="mrp">₹${p.mrp}</span>` : '';
+    const offHtml = offPct > 0 ? `<span class="disc-badge">${offPct}% OFF</span>` : '';
+
+    const ctrl = qty === 0
+      ? `<button class="add-btn" onclick="updateQty('${p.id}', 1)">+ ${lang === 'en' ? 'Add' : 'जोड़ें'}</button>`
+      : `<div class="stepper"><button onclick="updateQty('${p.id}', -1)">-</button><span>${qty}</span><button onclick="updateQty('${p.id}', 1)">+</button></div>`;
+    return `
+      <div class="card">
+        <div class="media-col">
+          <div class="icon-box">${imgHtml}</div>
+        </div>
+        <div class="info">
+          <div class="tag-row"><span class="tag">${tag}</span>${offHtml}</div>
+          <h3>${name}</h3>
+          <p>${desc}</p>
+          <button class="how-btn" onclick="showHowTo('${p.id}')">ℹ️ ${lang === 'en' ? 'How to Use' : 'इस्तेमाल कैसे करें'}</button>
+          <div class="price-row">
+            <div class="price-wrap"><span class="price">₹${p.price}/-</span>${mrpHtml}</div>
+            ${ctrl}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderAll() {
+    const qStr = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const match = p => !qStr || p.name_en.toLowerCase().includes(qStr) || p.name_hi.includes(qStr) || p.desc_en.toLowerCase().includes(qStr);
+
+    const kits = products.filter(p => p.cat === 'kit' && match(p));
+    const refills = products.filter(p => p.cat === 'refill' && match(p));
+
+    document.getElementById('kitsSection').style.display = (currentFilter === 'all' || currentFilter === 'kit') && kits.length ? 'block' : 'none';
+    document.getElementById('refillsSection').style.display = (currentFilter === 'all' || currentFilter === 'refill') && refills.length ? 'block' : 'none';
+
+    document.getElementById('kitsList').innerHTML = kits.map(renderCard).join('');
+    document.getElementById('refillsList').innerHTML = refills.map(renderCard).join('');
+
+    let count = 0, subtotal = 0, mrpTotal = 0, cartHtml = '', billHtml = '';
+    products.forEach(p => {
+      const q = cart[p.id] || 0;
+      if (q > 0) {
+        count += q;
+        const sub = q * p.price;
+        subtotal += sub;
+        mrpTotal += q * (p.mrp || p.price);
+        cartHtml += renderCard(p);
+        billHtml += `<div class="summary-row"><span>${lang === 'en' ? p.name_en : p.name_hi} × ${q}</span><b>₹${sub}</b></div>`;
+      }
+    });
+
+    const discAmt = Math.round(subtotal * couponDiscount);
+    const finalTotal = subtotal - discAmt;
+    const totalSavings = (mrpTotal - subtotal) + discAmt;
+
+    const fc = document.getElementById('floatingCart');
+    if (count > 0 && !document.getElementById('pageCart').classList.contains('active')) {
+      fc.classList.remove('hidden');
+      document.getElementById('fcCount').innerText = count;
+      document.getElementById('fcPrice').innerText = `₹${finalTotal}/-`;
+      document.getElementById('fcSub').innerText = totalSavings > 0 ? `You Save ₹${totalSavings} • Free Delivery` : `Free Karnal Delivery • Checkout`;
+    } else {
+      fc.classList.add('hidden');
+    }
+
+    document.getElementById('cartItems').innerHTML = cartHtml || `<p style="text-align:center;color:#666;padding:16px;">${lang === 'en' ? 'Cart is empty. Add kits or refills from Store.' : 'कार्ट खाली है। स्टोर से किट या रिफिल जोड़ें।'}</p>`;
+    document.getElementById('checkoutBox').style.display = count > 0 ? 'block' : 'none';
+
+    let extraRows = `<div class="summary-row"><span>Delivery (Karnal City & Villages)</span><b style="color:#1b5e20;">FREE (₹0)</b></div>`;
+    if (discAmt > 0) {
+      extraRows += `<div class="summary-row" style="color:#1b5e20;"><span>Promo Discount (${appliedCouponCode})</span><b>-₹${discAmt}</b></div>`;
+    }
+    document.getElementById('billSummary').innerHTML = billHtml + extraRows + `<div class="total-row"><span>${lang === 'en' ? 'Total Payable' : 'कुल राशि'}</span><span>₹${finalTotal}/-</span></div>`;
+
+    document.getElementById('fbProduct').innerHTML = products.map(p => `<option value="${p.name_en}">${p.name_en} — ₹${p.price}</option>`).join('');
+
+    document.getElementById('ordersList').innerHTML = orders.map(o => `
+      <div class="order-card">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#1b5e20;font-weight:700;">
+          <span>#${o.id}</span><span>✅ ${o.status} (${o.pay || 'COD'})</span>
+        </div>
+        <div style="font-size:14px;font-weight:700;margin:4px 0;">${o.name}</div>
+        <div style="font-size:12px;color:#555;">${o.items}</div>
+        <div style="font-size:14px;font-weight:800;color:#1b5e20;margin-top:6px;">Total: ₹${o.total}/-</div>
+      </div>`).join('');
+
+    document.getElementById('feedbackList').innerHTML = feedbacks.map(f => `
+      <div class="order-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13.5px;font-weight:700;color:#1c281c;">${f.name}</span>
+          <span style="font-size:12px;">${'⭐'.repeat(f.rating)}</span>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:#2e7d32;margin-top:2px;">${f.product}</div>
+        <p style="font-size:12.5px;color:#444;margin-top:5px;line-height:1.4;">"${f.text}"</p>
+      </div>`).join('');
+  }
+
+  function switchTab(tab) {
+    ['Store', 'Cart', 'Orders', 'Feedback', 'Team'].forEach(t => {
+      document.getElementById('page' + t).classList.toggle('active', t === tab);
+      const navEl = document.getElementById('nav' + t);
+      if (navEl) navEl.classList.toggle('active', t === tab);
+    });
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+
+  function getOrderDetails() {
+    let subtotal = 0, lines = [];
+    products.forEach(p => {
+      const q = cart[p.id] || 0;
+      if (q > 0) {
+        subtotal += q * p.price;
+        lines.push(`${p.name_en} x${q} (₹${q * p.price})`);
+      }
+    });
+    const discAmt = Math.round(subtotal * couponDiscount);
+    const total = subtotal - discAmt;
+    const name = document.getElementById('custName').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    const addr = document.getElementById('custAddr').value.trim();
+    return { total, discAmt, lines, name, phone, addr };
+  }
+
+  function validateCustomer(name, phone, addr) {
+    if (!name) { alert(lang === 'en' ? 'Please enter Customer Name.' : 'कृपया ग्राहक का नाम लिखें।'); return false; }
+    if (!/^[6-9]\d{9}$/.test(phone)) { alert(lang === 'en' ? 'Please enter a valid 10-digit Indian mobile number.' : 'कृपया 10 अंकों का सही मोबाइल नंबर दर्ज करें।'); return false; }
+    if (!addr) { alert(lang === 'en' ? 'Please enter Delivery Address.' : 'कृपया डिलीवरी का पता लिखें।'); return false; }
+    return true;
+  }
+
+  function placeOrder() {
+    const { total, discAmt, lines, name, phone, addr } = getOrderDetails();
+    if (!lines.length) return;
+    if (!validateCustomer(name, phone, addr)) return;
+    const orderId = 'BKO-2026-' + (101 + orders.length);
+    orders.unshift({ id: orderId, name: `${name} (${addr})`, total, items: lines.join(', '), pay: payMode, status: 'Confirmed' });
+    const r = document.getElementById('receiptBox');
+    r.classList.add('show');
+    r.innerHTML = `
+      <h3 style="color:#1b5e20;font-size:15px;">✅ Digital Order Receipt (#${orderId})</h3>
+      <p style="font-size:12px;margin-top:6px;"><b>Customer:</b> ${name} (${phone})</p>
+      <p style="font-size:12px;"><b>Address:</b> ${addr}</p>
+      <p style="font-size:12px;"><b>Payment Mode:</b> ${payMode === 'UPI' ? 'UPI / QR (8630893613@ybl)' : 'Cash on Delivery'}</p>
+      <p style="font-size:12px;margin-top:6px;"><b>Items:</b><br>${lines.join('<br>')}</p>
+      ${discAmt > 0 ? `<p style="font-size:12px;color:#1b5e20;"><b>Coupon Discount (${appliedCouponCode}):</b> -₹${discAmt}</p>` : ''}
+      <p style="font-size:15px;font-weight:800;color:#1b5e20;margin-top:8px;">Total Payable: ₹${total}/- (Free Delivery)</p>
+      <p style="font-size:11px;color:#555;margin-top:4px;">🌱 Bio-Kit Organics • CM EEE GSSS Sheikhpura Sohana (1911), Karnal</p>
+    `;
+    cart = {};
+    renderAll();
+  }
+
+  function sendWhatsApp() {
+    const { total, discAmt, lines, name, phone, addr } = getOrderDetails();
+    if (!lines.length) return;
+    if (!validateCustomer(name, phone, addr)) return;
+    const discTxt = discAmt > 0 ? `%0A*Coupon (${appliedCouponCode}):* -₹${discAmt}` : '';
+    const msg = `*New Order — Bio-Kit Organics (Team FFT213)*%0A` +
+      `*Name:* ${name}%0A*Phone:* ${phone}%0A*Address:* ${addr}%0A*Payment:* ${payMode}%0A` +
+      `*Items:*%0A- ${lines.join('%0A- ')}${discTxt}%0A*Total Payable:* ₹${total}/- (Free Delivery)`;
+    window.open(`https://wa.me/918630893613?text=${msg}`, '_blank');
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
